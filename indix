@@ -1,0 +1,1125 @@
+echo "# -" >> README.md
+git init
+git add README.md
+git commit -m "first commit"
+git branch -M main
+git remote add origin https://github.com/hamdy5057/-.git
+git push -u origin main
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>مشتريات النزهة - نظام المشتريات والمصروفات</title>
+  
+  <!-- PWA & iOS App Meta Tags -->
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#126681" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="مشتريات النزهة" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+
+  <style>
+    :root {
+      --primary: #126681;
+      --primary-dark: #0d4b60;
+      --primary-light: #e0f2f7;
+      --accent: #1d395e;
+      --success: #059669;
+      --warning: #d97706;
+      --danger: #dc2626;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      padding-top: calc(64px + var(--safe-top));
+      padding-bottom: calc(78px + var(--safe-bottom));
+      min-height: 100vh;
+    }
+
+    /* Top App Header */
+    .app-header {
+      position: fixed;
+      top: 0;
+      right: 0;
+      left: 0;
+      z-index: 100;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #fff;
+      padding-top: var(--safe-top);
+      height: calc(64px + var(--safe-top));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-left: 16px;
+      padding-right: 16px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+    }
+    .app-header h1 {
+      font-size: 16px;
+      margin: 0;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .branch-pill {
+      background: rgba(255,255,255,0.18);
+      border: 1px solid rgba(255,255,255,0.3);
+      color: #fff;
+      padding: 5px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      outline: none;
+    }
+    .branch-pill option {
+      color: var(--text);
+      background: #fff;
+    }
+
+    /* Container & Views */
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+    .view {
+      display: none;
+      animation: fadeIn 0.18s ease-in-out;
+    }
+    .view.active {
+      display: block;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Summary Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .kpi-grid.three {
+      grid-template-columns: repeat(3, 1fr);
+    }
+    .kpi-card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 12px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+      border: 1px solid var(--border);
+    }
+    .kpi-card.highlight {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      grid-column: span 2;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .kpi-label {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+    .kpi-card.highlight .kpi-label {
+      color: rgba(255,255,255,0.85);
+      font-size: 13px;
+    }
+    .kpi-value {
+      font-size: 18px;
+      font-weight: 800;
+      direction: ltr;
+      text-align: right;
+    }
+    .kpi-card.highlight .kpi-value {
+      font-size: 24px;
+    }
+
+    /* Form Cards */
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+      border: 1px solid var(--border);
+    }
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--primary-dark);
+      margin: 0 0 14px 0;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .form-group {
+      margin-bottom: 12px;
+    }
+    .form-row .form-group {
+      margin-bottom: 0;
+    }
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 5px;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 14px;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    input:focus, select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(18,102,129,0.12);
+    }
+    input[readonly] {
+      background: #f8fafc;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    /* Segmented Pills */
+    .seg-group {
+      display: flex;
+      background: #e2e8f0;
+      padding: 4px;
+      border-radius: 12px;
+      gap: 4px;
+    }
+    .seg-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      padding: 9px 6px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #475569;
+      cursor: pointer;
+    }
+    .seg-btn.active {
+      background: #fff;
+      color: var(--primary);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+
+    /* Buttons */
+    .btn {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.1s, opacity 0.15s;
+    }
+    .btn:active {
+      transform: scale(0.98);
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn-success {
+      background: var(--success);
+      color: #fff;
+    }
+    .btn-outline {
+      background: #fff;
+      color: var(--primary);
+      border: 1.5px solid var(--primary);
+    }
+    .btn-danger-sm {
+      background: #fee2e2;
+      color: var(--danger);
+      border: none;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Transaction Cards (Mobile Optimized) */
+    .tx-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .tx-card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 13px;
+      border: 1px solid var(--border);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+    }
+    .tx-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 6px;
+    }
+    .tx-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .tx-amount {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--primary);
+      direction: ltr;
+    }
+    .tx-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .badge {
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 11px;
+    }
+    .badge-blue { background: #e0f2fe; color: #0369a1; }
+    .badge-amber { background: #fef3c7; color: #b45309; }
+    .badge-green { background: #dcfce7; color: #15803d; }
+    .badge-purple { background: #f3e8ff; color: #7e22ce; }
+
+    .tx-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Bottom Navigation Bar (Native App Feel) */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      right: 0;
+      left: 0;
+      z-index: 100;
+      background: #ffffff;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding-top: 6px;
+      padding-bottom: calc(6px + var(--safe-bottom));
+      box-shadow: 0 -2px 10px rgba(0,0,0,0.06);
+    }
+    .nav-item {
+      flex: 1;
+      background: none;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 4px 0;
+    }
+    .nav-item .icon {
+      font-size: 20px;
+      line-height: 1;
+    }
+    .nav-item.active {
+      color: var(--primary);
+    }
+    .nav-item.active .icon {
+      transform: scale(1.12);
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      top: calc(74px + var(--safe-top));
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 30px;
+      font-size: 13px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s;
+      z-index: 200;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Print Styles */
+    .print-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      margin-top: 10px;
+    }
+    .print-table th, .print-table td {
+      border: 1px solid #cbd5e1;
+      padding: 6px;
+      text-align: center;
+    }
+    .print-table th {
+      background: var(--primary);
+      color: #fff;
+    }
+    @media print {
+      body { padding: 0; background: #fff; }
+      .app-header, .bottom-nav, .no-print { display: none !important; }
+      .view { display: none !important; }
+      #view-print { display: block !important; }
+      .card { box-shadow: none; border: none; padding: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top App Bar -->
+  <header class="app-header">
+    <h1>📦 مشتريات النزهة</h1>
+    <select id="globalBranch" class="branch-pill" onchange="onBranchChange()"></select>
+  </header>
+
+  <div id="toast" class="toast">تم الحفظ بنجاح ✔️</div>
+
+  <main class="container">
+
+    <!-- 1. شاشة الإدخال -->
+    <section id="view-entry" class="view active">
+      <div class="form-row" style="margin-bottom: 12px;">
+        <div class="card" style="margin:0; padding:10px 12px;">
+          <label for="entryDate">📅 تاريخ الإدخال</label>
+          <input type="date" id="entryDate" onchange="renderAll()" />
+        </div>
+        <div class="card" style="margin:0; padding:10px 12px; display:flex; flex-direction:column; justify-content:center;">
+          <span class="kpi-label">🧾 حركات اليوم المحدد</span>
+          <span class="kpi-value" id="entryDayCount" style="color:var(--primary);">0</span>
+        </div>
+      </div>
+
+      <!-- Daily KPI Summary -->
+      <div class="kpi-grid">
+        <div class="kpi-card highlight">
+          <div>
+            <div class="kpi-label">💰 الصافي المستحق اليوم</div>
+            <div style="font-size:11px; opacity:0.85;" id="entryPaymentBreakdown">نقدي: 0 | تحويل: 0 | آجل: 0</div>
+          </div>
+          <div class="kpi-value" id="kpiDayNet">0.00</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">🛒 إجمالي المشتريات</div>
+          <div class="kpi-value" id="kpiDayPurchases">0.00</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">💸 إجمالي المصروفات</div>
+          <div class="kpi-value" id="kpiDayExpenses">0.00</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">🔄 المرتجعات والخصم</div>
+          <div class="kpi-value" id="kpiDayReturns" style="color:var(--warning);">0.00</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">⚠️ الإكسبيرات</div>
+          <div class="kpi-value" id="kpiDayExpiry" style="color:var(--danger);">0.00</div>
+        </div>
+      </div>
+
+      <!-- Entry Form -->
+      <div class="card">
+        <h2 class="card-title">➕ تسجيل حركة جديدة</h2>
+        
+        <div class="form-group">
+          <label>نوع الحركة</label>
+          <div class="seg-group" id="typeSegGroup">
+            <button type="button" class="seg-btn active" onclick="selectType('مشتريات موردين', this)">مشتريات موردين</button>
+            <button type="button" class="seg-btn" onclick="selectType('مصروفات يومية', this)">مصروفات يومية</button>
+            <button type="button" class="seg-btn" onclick="selectType('سداد مستحقات', this)">سداد مستحقات</button>
+          </div>
+          <input type="hidden" id="txType" value="مشتريات موردين" />
+        </div>
+
+        <div class="form-group" id="supplierGroup">
+          <label for="txSupplier">المورد / الشركة</label>
+          <input list="suppliersList" id="txSupplier" placeholder="ابحث أو اختر المورد..." />
+          <datalist id="suppliersList"></datalist>
+        </div>
+
+        <div class="form-group" id="expenseGroup" style="display:none;">
+          <label for="txExpense">بند المصروف / البيان</label>
+          <input list="expensesList" id="txExpense" placeholder="اختر أو اكتب بند المصروف..." />
+          <datalist id="expensesList"></datalist>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="txInvoice">رقم الفاتورة / السند</label>
+            <input type="text" id="txInvoice" placeholder="مثال: INV-1020" />
+          </div>
+          <div class="form-group">
+            <label for="txItems">عدد الأصناف</label>
+            <input type="number" id="txItems" inputmode="numeric" value="1" min="0" />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="txGross">المبلغ الإجمالي *</label>
+            <input type="number" id="txGross" inputmode="decimal" step="0.01" placeholder="0.00" oninput="calcNet()" />
+          </div>
+          <div class="form-group">
+            <label for="txReturns">المرتجعات / الخصومات</label>
+            <input type="number" id="txReturns" inputmode="decimal" step="0.01" placeholder="0.00" oninput="calcNet()" />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="txExpiry">الإكسبيرات</label>
+            <input type="number" id="txExpiry" inputmode="decimal" step="0.01" placeholder="0.00" oninput="calcNet()" />
+          </div>
+          <div class="form-group">
+            <label for="txNet">الصافي المستحق</label>
+            <input type="text" id="txNet" value="0.00" readonly />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>طريقة السداد</label>
+          <div class="seg-group" id="paySegGroup">
+            <button type="button" class="seg-btn active" onclick="selectPay('نقدي', this)">💵 نقدي</button>
+            <button type="button" class="seg-btn" onclick="selectPay('تحويلات', this)">💳 تحويلات</button>
+            <button type="button" class="seg-btn" onclick="selectPay('اجل', this)">⏳ آجل</button>
+          </div>
+          <input type="hidden" id="txPayment" value="نقدي" />
+        </div>
+
+        <div class="form-group">
+          <label for="txNotes">ملاحظات</label>
+          <input type="text" id="txNotes" placeholder="ملاحظات إضافية (اختياري)" />
+        </div>
+
+        <button type="button" class="btn btn-primary" onclick="saveTransaction()">💾 حفظ وترحيل الحركة</button>
+      </div>
+
+      <!-- Today's Quick List -->
+      <div class="card">
+        <h3 class="card-title">📋 حركات اليوم المسجلة</h3>
+        <div id="todayTxList" class="tx-list"></div>
+      </div>
+    </section>
+
+    <!-- 2. السجل اليومي -->
+    <section id="view-log" class="view">
+      <div class="kpi-grid three">
+        <div class="kpi-card">
+          <div class="kpi-label">إجمالي المبالغ</div>
+          <div class="kpi-value" id="logTotalGross">0.00</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">مرتجع وإكسبير</div>
+          <div class="kpi-value" id="logTotalDeduct" style="color:var(--warning);">0.00</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">الصافي التراكمي</div>
+          <div class="kpi-value" id="logTotalNet" style="color:var(--primary);">0.00</div>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:8px; margin-bottom:12px;">
+        <button class="btn btn-outline" style="padding:10px; font-size:13px;" onclick="exportCSV()">📥 تصدير Excel (CSV)</button>
+        <button class="btn btn-outline" style="padding:10px; font-size:13px;" onclick="backupJSON()">☁️ نسخة احتياطية</button>
+      </div>
+
+      <div id="allLogList" class="tx-list"></div>
+    </section>
+
+    <!-- 3. البحث والفلترة -->
+    <section id="view-search" class="view">
+      <div class="card">
+        <h2 class="card-title">🔍 البحث والفلترة المتقدمة</h2>
+        <div class="form-row">
+          <div class="form-group">
+            <label>من تاريخ</label>
+            <input type="date" id="fFrom" onchange="renderSearch()" />
+          </div>
+          <div class="form-group">
+            <label>إلى تاريخ</label>
+            <input type="date" id="fTo" onchange="renderSearch()" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>نوع الحركة</label>
+            <select id="fType" onchange="renderSearch()">
+              <option value="">الكل</option>
+              <option value="مشتريات موردين">مشتريات موردين</option>
+              <option value="مصروفات يومية">مصروفات يومية</option>
+              <option value="سداد مستحقات">سداد مستحقات</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>طريقة السداد</label>
+            <select id="fPay" onchange="renderSearch()">
+              <option value="">الكل</option>
+              <option value="نقدي">نقدي</option>
+              <option value="تحويلات">تحويلات</option>
+              <option value="اجل">آجل</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>بحث باسم المورد أو البند أو الفاتورة</label>
+          <input type="text" id="fQuery" placeholder="اكتب للبحث الفوري..." oninput="renderSearch()" />
+        </div>
+        <button class="btn btn-outline" style="padding:9px; font-size:13px;" onclick="resetFilters()">إعادة تعيين الفلاتر</button>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">عدد النتائج المطابقة</div>
+          <div class="kpi-value" id="searchCount">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">إجمالي الصافي المطابق</div>
+          <div class="kpi-value" id="searchNet" style="color:var(--primary);">0.00</div>
+        </div>
+      </div>
+
+      <div id="searchResultsList" class="tx-list"></div>
+    </section>
+
+    <!-- 4. طباعة التقرير -->
+    <section id="view-print" class="view">
+      <div class="card no-print">
+        <div class="form-row" style="align-items:end;">
+          <div class="form-group">
+            <label>تاريخ التقرير للطباعة</label>
+            <input type="date" id="printDate" onchange="renderPrint()" />
+          </div>
+          <button class="btn btn-success" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
+        </div>
+      </div>
+
+      <div class="card" id="printableArea">
+        <div style="text-align:center; border-bottom:2px solid var(--primary); padding-bottom:10px; margin-bottom:12px;">
+          <h2 style="margin:0; font-size:16px; color:var(--primary-dark);">نظام المشتريات والمصروفات اليومي - إدارة الفروع</h2>
+          <p style="margin:4px 0 0; font-size:13px; font-weight:700;">كشف مشتريات ومصروفات اليوم (<span id="pBranchName"></span>) - تاريخ: <span id="pDateLabel"></span></p>
+        </div>
+
+        <div class="kpi-grid three" style="margin-bottom:12px;">
+          <div class="kpi-card">
+            <div class="kpi-label">المشتريات</div>
+            <div class="kpi-value" id="pPurchases">0.00</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">المصروفات</div>
+            <div class="kpi-value" id="pExpenses">0.00</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">الصافي المستحق</div>
+            <div class="kpi-value" id="pNet">0.00</div>
+          </div>
+        </div>
+
+        <div style="overflow-x:auto;">
+          <table class="print-table">
+            <thead>
+              <tr>
+                <th>م</th>
+                <th>الجهة / البيان</th>
+                <th>النوع</th>
+                <th>الفاتورة</th>
+                <th>الإجمالي</th>
+                <th>مرتجع/إكسبير</th>
+                <th>الصافي</th>
+                <th>السداد</th>
+              </tr>
+            </thead>
+            <tbody id="printTableBody"></tbody>
+          </table>
+        </div>
+
+        <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:24px; text-align:center; font-size:12px; font-weight:700;">
+          <div>إعداد المحاسب<br><br>...................</div>
+          <div>أمين الصندوق<br><br>...................</div>
+          <div>اعتماد مدير الفرع<br><br>...................</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. القوائم المرجعية -->
+    <section id="view-lists" class="view">
+      <div class="card">
+        <h2 class="card-title">➕ إضافة مورد أو بند مصروف جديد</h2>
+        <div class="form-row">
+          <div class="form-group">
+            <label>القائمة</label>
+            <select id="newListCategory">
+              <option value="suppliers">الموردين والشركات</option>
+              <option value="expenses">بنود المصروفات</option>
+              <option value="branches">الفروع</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>الاسم الجديد</label>
+            <input type="text" id="newListItemName" placeholder="اكتب الاسم هنا..." />
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="addListItem()">إضافة للقائمة</button>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title">🏢 الفروع المسجلة (<span id="countBranches">0</span>)</h3>
+        <div id="listBranches" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title">💸 بنود المصروفات (<span id="countExpenses">0</span>)</h3>
+        <div id="listExpenses" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title">🚚 الموردين والشركات (<span id="countSuppliers">0</span>)</h3>
+        <div id="listSuppliers" style="display:flex; flex-wrap:wrap; gap:6px; max-height:260px; overflow-y:auto;"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Bottom Tab Navigation -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" onclick="switchTab('entry', this)">
+      <span class="icon">➕</span>
+      <span>الإدخال</span>
+    </button>
+    <button class="nav-item" onclick="switchTab('log', this)">
+      <span class="icon">📒</span>
+      <span>السجل</span>
+    </button>
+    <button class="nav-item" onclick="switchTab('search', this)">
+      <span class="icon">🔍</span>
+      <span>البحث</span>
+    </button>
+    <button class="nav-item" onclick="switchTab('print', this)">
+      <span class="icon">🖨️</span>
+      <span>التقرير</span>
+    </button>
+    <button class="nav-item" onclick="switchTab('lists', this)">
+      <span class="icon">⚙️</span>
+      <span>القوائم</span>
+    </button>
+  </nav>
+
+  <script>
+    const INITIAL_DATA = {"suppliers": ["ابار", "ابستان", "ابوالجدايل", "ابوداوود", "اشراقة الدنيا", "الاراك", "البطل", "البطل بسكوت", "البطل بطاطس", "التنميه", "التنور", "التنور الصحي", "الجميح", "الجميل", "الخير", "الربيع", "الزيلعي", "السعودية البان", "السعوديه حليب", "السفير", "السنبله", "السهم", "الشربتلي", "الشنيفي", "الصافي", "العوجان", "العيسائي عمر قاسم", "العيسائي كود رد", "الفجر اجل", "الكابلي", "المجموعه الوطنيه سمك مبرد", "المراعي البان", "المطرود", "الناغي ريد بل", "الينابيع", "امريكانا", "اولكر", "ايسكريم السعوديه", "ايسكريم المراعي", "باجه", "باطوق", "بن زقر", "بن زقر ايسكريم", "بن زقر بريك", "بيبسي", "بيت الدين", "بيرين", "تانيا", "تيسير", "ثلج الخليج", "جالكسي", "حليب السعوديه", "دجاج المراعي", "ديمه", "ديمه بطاطس", "راوي الخير", "ريتا", "ريسون", "ساديا", "سارية", "سعود الداوود", "سقاله اجل", "سنابل المتحده", "سيد الخبازين", "عافيه", "فاديكو", "فاين", "فاين اجل", "فوشيه", "فونتي", "فيول", "قوت", "قودي", "كاكو", "كاكوسنتوب", "كواليتي", "كوكا كولا", "لغة الجمال", "لوزين", "لونا", "لونا اجل", "ليز", "مروج", "مصنع الساحل", "من الاخر", "ميكستو", "نادك", "نانا", "ندى", "نقوا سمك", "نهلة الخليج", "نهلة الوادي", "نوفا", "ينابع رانه"], "expenses": ["محروقات", "اصلاح باص", "اصلاح دباب الاسكان", "تصليح دراجة الاسكان", "صيانة كهرباء", "توصيل خضار", "مشوار", "قيمة لحم", "مصنع الساحل فلين المزرعه", "نباتات حاوية زباله", "نجم الشرق ورق كاشير", "سند قبض", "الجميل سند قبض", "سقاله سند قبض", "سند قبض العاب الفجر", "سند قبض سنابل", "سند قبض فاين", "سند قبض فيول", "لونا سند قبض"], "types": ["مشتريات موردين", "مصروفات يومية", "سداد مستحقات"], "payments": ["نقدي", "تحويلات", "اجل"], "branches": ["فرع النزهة", "فرع الاسكان"], "records": [{"id": 1, "date": "2026-11-01", "branch": "فرع النزهة", "type": "مشتريات موردين", "supplier": "الزيلعي", "expenseItem": "", "invoiceNo": "INV-1001", "itemsCount": 1, "gross": 495.0, "returns": 0.0, "expiry": 0.0, "net": 495.0, "payment": "نقدي", "notes": ""}, {"id": 2, "date": "2026-11-01", "branch": "فرع النزهة", "type": "مشتريات موردين", "supplier": "الربيع", "expenseItem": "", "invoiceNo": "INV-1002", "itemsCount": 18, "gross": 391.0, "returns": 0.0, "expiry": 0.0, "net": 391.0, "payment": "نقدي", "notes": ""}, {"id": 3, "date": "2026-11-01", "branch": "فرع النزهة", "type": "مشتريات موردين", "supplier": "الشربتلي", "expenseItem": "", "invoiceNo": "INV-1003", "itemsCount": 1, "gross": 83.0, "returns": 0.0, "expiry": 0.0, "net": 83.0, "payment": "نقدي", "notes": ""}, {"id": 4, "date": "2026-11-01", "branch": "فرع النزهة", "type": "مشتريات موردين", "supplier": "نوفا", "expenseItem": "", "invoiceNo": "INV-1004", "itemsCount": 1, "gross": 176.0, "returns": 0.0, "expiry": 0.0, "net": 176.0, "payment": "نقدي", "notes": ""}, {"id": 5, "date": "2026-11-01", "branch": "فرع النزهة", "type": "مشتريات موردين", "supplier": "فوشيه", "expenseItem": "", "invoiceNo": "INV-1005", "itemsCount": 6, "gross": 130.0, "returns": 17.0, "expiry": 0.0, "net": 113.0, "payment": "نقدي", "notes": ""}, {"id": 6, "date": "2026-11-01", "branch": "فرع النزهة", "type": "مشتريات موردين", "supplier": "ميكستو", "expenseItem": "", "invoiceNo": "INV-1006", "itemsCount": 3, "gross": 60.0, "returns": 0.0, "expiry": 0.0, "net": 60.0, "payment": "نقدي", "notes": ""}, {"id": 7, "date": "2026-11-01", "branch": "فرع النزهة", "type": "مشتريات موردين", "supplier": "ندى", "expenseItem": "", "invoiceNo": "INV-1007", "itemsCount": 16, "gross": 329.0, "returns": 114.0, "expiry": 0.0, "net": 215.0, "payment": "نقدي", "notes": ""}, {"id": 8, "date": "2026-11-01", "branch": "فرع النزهة", "type": "مشتريات موردين", "supplier": "بيت الدين", "expenseItem": "", "invoiceNo": "INV-1008", "itemsCount": 1, "gross": 67.0, "returns": 0.0, "expiry": 0.0, "net": 67.0, "payment": "نقدي", "notes": ""}, {"id": 9, "date": "2026-11-01", "branch": "فرع النزهة", "type": "مشتريات موردين", "supplier": "الصافي", "expenseItem": "", "invoiceNo": "INV-1009", "itemsCount": 15, "gross": 386.0, "returns": 314.0, "expiry": 0.0, "net": 72.0, "payment": "نقدي", "notes": ""}, {"id": 10, "date": "2026-11-01", "branch": "فرع النزهة", "type": "مشتريات موردين", "supplier": "راوي الخير", "expenseItem": "", "invoiceNo": "INV-1010", "itemsCount": 1, "gross": 75.0, "returns": 0.0, "expiry": 0.0, "net": 75.0, "payment": "نقدي", "notes": ""}, {"id": 11, "date": "2026-11-01", "branch": "فرع النزهة", "type": "مشتريات موردين", "supplier": "السفير", "expenseItem": "", "invoiceNo": "INV-1011", "itemsCount": 1, "gross": 24.0, "returns": 0.0, "expiry": 0.0, "net": 24.0, "payment": "نقدي", "notes": ""}, {"id": 12, "date": "2026-11-01", "branch": "فرع النزهة", "type": "مشتريات موردين", "supplier": "ابوداوود", "expenseItem": "", "invoiceNo": "INV-1012", "itemsCount": 5, "gross": 341.0, "returns": 0.0, "expiry": 0.0, "net": 341.0, "payment": "نقدي", "notes": ""}, {"id": 13, "date": "2026-11-01", "branch": "فرع النزهة", "type": "مشتريات موردين", "supplier": "المراعي البان", "expenseItem": "", "invoiceNo": "INV-1013", "itemsCount": 21, "gross": 869.0, "returns": 131.0, "expiry": 0.0, "net": 738.0, "payment": "نقدي", "notes": ""}, {"id": 14, "date": "2026-11-01", "branch": "فرع النزهة", "type": "مشتريات موردين", "supplier": "الينابيع", "expenseItem": "", "invoiceNo": "INV-1014", "itemsCount": 1, "gross": 168.0, "returns": 0.0, "expiry": 0.0, "net": 168.0, "payment": "نقدي", "notes": ""}, {"id": 15, "date": "2026-11-01", "branch": "فرع النزهة", "type": "مصروفات يومية", "supplier": "", "expenseItem": "محروقات", "invoiceNo": "", "itemsCount": 0, "gross": 9.0, "returns": 0.0, "expiry": 0.0, "net": 9.0, "payment": "نقدي", "notes": "وقود باص التوصيل"}, {"id": 16, "date": "2026-11-02", "branch": "فرع النزهة", "type": "مشتريات موردين", "supplier": "المراعي البان", "expenseItem": "", "invoiceNo": "INV-1021", "itemsCount": 15, "gross": 620.0, "returns": 50.0, "expiry": 0.0, "net": 570.0, "payment": "نقدي", "notes": ""}, {"id": 17, "date": "2026-11-02", "branch": "فرع النزهة", "type": "مشتريات موردين", "supplier": "بيبسي", "expenseItem": "", "invoiceNo": "INV-4402", "itemsCount": 10, "gross": 450.0, "returns": 0.0, "expiry": 0.0, "net": 450.0, "payment": "تحويلات", "notes": ""}, {"id": 18, "date": "2026-11-02", "branch": "فرع النزهة", "type": "مشتريات موردين", "supplier": "لوزين", "expenseItem": "", "invoiceNo": "INV-8831", "itemsCount": 8, "gross": 210.0, "returns": 25.0, "expiry": 0.0, "net": 185.0, "payment": "نقدي", "notes": "مرتجع فطائر"}, {"id": 19, "date": "2026-11-02", "branch": "فرع النزهة", "type": "مصروفات يومية", "supplier": "", "expenseItem": "اصلاح دباب الاسكان", "invoiceNo": "INV-1025", "itemsCount": 0, "gross": 45.0, "returns": 0.0, "expiry": 0.0, "net": 45.0, "payment": "نقدي", "notes": "صيانة دورية"}, {"id": 20, "date": "2026-11-03", "branch": "فرع النزهة", "type": "مشتريات موردين", "supplier": "نادك", "expenseItem": "", "invoiceNo": "INV-5510", "itemsCount": 12, "gross": 530.0, "returns": 40.0, "expiry": 0.0, "net": 490.0, "payment": "نقدي", "notes": ""}, {"id": 21, "date": "2026-11-03", "branch": "فرع النزهة", "type": "مشتريات موردين", "supplier": "كوكا كولا", "expenseItem": "", "invoiceNo": "INV-7720", "itemsCount": 14, "gross": 580.0, "returns": 0.0, "expiry": 0.0, "net": 580.0, "payment": "تحويلات", "notes": ""}, {"id": 22, "date": "2026-11-03", "branch": "فرع النزهة", "type": "مصروفات يومية", "supplier": "", "expenseItem": "صيانة كهرباء", "invoiceNo": "INV-1033", "itemsCount": 0, "gross": 120.0, "returns": 0.0, "expiry": 0.0, "net": 120.0, "payment": "نقدي", "notes": "إصلاح لوحة التوزيع"}, {"id": 23, "date": "2026-11-03", "branch": "فرع النزهة", "type": "مشتريات موردين", "supplier": "ساديا", "expenseItem": "", "invoiceNo": "INV-3109", "itemsCount": 20, "gross": 950.0, "returns": 0.0, "expiry": 0.0, "net": 950.0, "payment": "اجل", "notes": "دواجن مجمدة"}, {"id": 24, "date": "2026-11-04", "branch": "فرع النزهة", "type": "مشتريات موردين", "supplier": "بيرين", "expenseItem": "", "invoiceNo": "INV-6601", "itemsCount": 25, "gross": 375.0, "returns": 0.0, "expiry": 0.0, "net": 375.0, "payment": "نقدي", "notes": "مياه صحية"}, {"id": 25, "date": "2026-11-04", "branch": "فرع النزهة", "type": "مشتريات موردين", "supplier": "لونا", "expenseItem": "", "invoiceNo": "INV-9912", "itemsCount": 10, "gross": 410.0, "returns": 30.0, "expiry": 0.0, "net": 380.0, "payment": "نقدي", "notes": ""}, {"id": 26, "date": "2026-11-04", "branch": "فرع النزهة", "type": "مصروفات يومية", "supplier": "", "expenseItem": "توصيل خضار", "invoiceNo": "INV-1045", "itemsCount": 0, "gross": 35.0, "returns": 0.0, "expiry": 0.0, "net": 35.0, "payment": "نقدي", "notes": "نقل حمولة خضار"}, {"id": 27, "date": "2026-11-04", "branch": "فرع النزهة", "type": "سداد مستحقات", "supplier": "الجميل", "expenseItem": "سند قبض", "invoiceNo": "REC-104", "itemsCount": 0, "gross": 500.0, "returns": 0.0, "expiry": 0.0, "net": 500.0, "payment": "تحويلات", "notes": "دفعة سداد حساب"}, {"id": 28, "date": "2026-11-05", "branch": "فرع النزهة", "type": "مشتريات موردين", "supplier": "باجه", "expenseItem": "", "invoiceNo": "INV-1205", "itemsCount": 5, "gross": 280.0, "returns": 0.0, "expiry": 0.0, "net": 280.0, "payment": "نقدي", "notes": "مكسرات"}, {"id": 29, "date": "2026-11-05", "branch": "فرع النزهة", "type": "مشتريات موردين", "supplier": "ديمه", "expenseItem": "", "invoiceNo": "INV-8314", "itemsCount": 12, "gross": 340.0, "returns": 20.0, "expiry": 0.0, "net": 320.0, "payment": "نقدي", "notes": "بسكويت وحلويات"}, {"id": 30, "date": "2026-11-05", "branch": "فرع النزهة", "type": "مصروفات يومية", "supplier": "", "expenseItem": "مشوار", "invoiceNo": "INV-1051", "itemsCount": 0, "gross": 25.0, "returns": 0.0, "expiry": 0.0, "net": 25.0, "payment": "نقدي", "notes": "مشوار شراء مستلزمات"}, {"id": 31, "date": "2026-11-05", "branch": "فرع النزهة", "type": "مشتريات موردين", "supplier": "سقاله اجل", "expenseItem": "", "invoiceNo": "INV-2210", "itemsCount": 8, "gross": 420.0, "returns": 0.0, "expiry": 0.0, "net": 420.0, "payment": "اجل", "notes": "عصائر ومشروبات"}, {"id": 32, "date": "2026-11-25", "branch": "فرع النزهة", "type": "مشتريات موردين", "supplier": "الاراك", "expenseItem": "", "invoiceNo": "", "itemsCount": 1, "gross": 75.0, "returns": 0.0, "expiry": 0.0, "net": 75.0, "payment": "نقدي", "notes": ""}, {"id": 33, "date": "2026-11-25", "branch": "فرع النزهة", "type": "مشتريات موردين", "supplier": "نادك", "expenseItem": "", "invoiceNo": "", "itemsCount": 17, "gross": 449.0, "returns": 94.0, "expiry": 0.0, "net": 355.0, "payment": "نقدي", "notes": ""}, {"id": 34, "date": "2026-11-25", "branch": "فرع النزهة", "type": "مشتريات موردين", "supplier": "بيت الدين", "expenseItem": "", "invoiceNo": "", "itemsCount": 1, "gross": 43.0, "returns": 0.0, "expiry": 0.0, "net": 43.0, "payment": "نقدي", "notes": ""}, {"id": 35, "date": "2026-11-25", "branch": "فرع النزهة", "type": "مشتريات موردين", "supplier": "السفير", "expenseItem": "", "invoiceNo": "", "itemsCount": 1, "gross": 28.0, "returns": 0.0, "expiry": 0.0, "net": 28.0, "payment": "نقدي", "notes": ""}, {"id": 36, "date": "2026-11-25", "branch": "فرع النزهة", "type": "مشتريات موردين", "supplier": "البطل", "expenseItem": "", "invoiceNo": "", "itemsCount": 9, "gross": 450.0, "returns": 0.0, "expiry": 0.0, "net": 450.0, "payment": "نقدي", "notes": ""}, {"id": 37, "date": "2026-11-25", "branch": "فرع النزهة", "type": "مشتريات موردين", "supplier": "سند قبض فيول", "expenseItem": "", "invoiceNo": "", "itemsCount": 0, "gross": 430.0, "returns": 0.0, "expiry": 0.0, "net": 430.0, "payment": "نقدي", "notes": ""}, {"id": 38, "date": "2026-11-25", "branch": "فرع النزهة", "type": "مشتريات موردين", "supplier": "ابوداوود", "expenseItem": "", "invoiceNo": "", "itemsCount": 5, "gross": 225.0, "returns": 0.0, "expiry": 0.0, "net": 225.0, "payment": "نقدي", "notes": ""}, {"id": 39, "date": "2026-11-25", "branch": "فرع النزهة", "type": "مشتريات موردين", "supplier": "دجاج المراعي", "expenseItem": "", "invoiceNo": "", "itemsCount": 5, "gross": 162.0, "returns": 0.0, "expiry": 0.0, "net": 162.0, "payment": "نقدي", "notes": ""}, {"id": 40, "date": "2026-11-25", "branch": "فرع النزهة", "type": "مشتريات موردين", "supplier": "تانيا", "expenseItem": "", "invoiceNo": "", "itemsCount": 1, "gross": 69.0, "returns": 0.0, "expiry": 0.0, "net": 69.0, "payment": "نقدي", "notes": ""}, {"id": 41, "date": "2026-11-25", "branch": "فرع النزهة", "type": "مشتريات موردين", "supplier": "المراعي البان", "expenseItem": "", "invoiceNo": "", "itemsCount": 37, "gross": 836.0, "returns": 313.0, "expiry": 0.0, "net": 523.0, "payment": "نقدي", "notes": ""}, {"id": 42, "date": "2026-11-25", "branch": "فرع النزهة", "type": "مشتريات موردين", "supplier": "العوجان", "expenseItem": "", "invoiceNo": "", "itemsCount": 40, "gross": 2776.28, "returns": 0.0, "expiry": 0.0, "net": 2776.28, "payment": "اجل", "notes": ""}, {"id": 43, "date": "2026-11-25", "branch": "فرع النزهة", "type": "مشتريات موردين", "supplier": "فيول", "expenseItem": "", "invoiceNo": "", "itemsCount": 4, "gross": 455.0, "returns": 0.0, "expiry": 0.0, "net": 455.0, "payment": "اجل", "notes": ""}, {"id": 44, "date": "2026-11-25", "branch": "فرع النزهة", "type": "مشتريات موردين", "supplier": "اولكر", "expenseItem": "", "invoiceNo": "", "itemsCount": 38, "gross": 3466.97, "returns": 1012.36, "expiry": 0.0, "net": 2454.61, "payment": "اجل", "notes": ""}, {"id": 45, "date": "2026-11-25", "branch": "فرع النزهة", "type": "مشتريات موردين", "supplier": "نانا", "expenseItem": "", "invoiceNo": "", "itemsCount": 40, "gross": 4544.91, "returns": 0.0, "expiry": 0.0, "net": 4544.91, "payment": "اجل", "notes": ""}, {"id": 46, "date": "2026-11-25", "branch": "فرع النزهة", "type": "مشتريات موردين", "supplier": "محروقات", "expenseItem": "", "invoiceNo": "", "itemsCount": 0, "gross": 9.0, "returns": 0.0, "expiry": 0.0, "net": 9.0, "payment": "نقدي", "notes": ""}, {"id": 47, "date": "2026-11-26", "branch": "فرع النزهة", "type": "مشتريات موردين", "supplier": "سعود الداوود", "expenseItem": "", "invoiceNo": "", "itemsCount": 7, "gross": 273.0, "returns": 0.0, "expiry": 0.0, "net": 273.0, "payment": "نقدي", "notes": ""}, {"id": 48, "date": "2026-11-26", "branch": "فرع النزهة", "type": "مشتريات موردين", "supplier": "الشربتلي", "expenseItem": "", "invoiceNo": "", "itemsCount": 1, "gross": 75.0, "returns": 0.0, "expiry": 0.0, "net": 75.0, "payment": "نقدي", "notes": ""}, {"id": 49, "date": "2026-11-26", "branch": "فرع النزهة", "type": "مشتريات موردين", "supplier": "السفير", "expenseItem": "", "invoiceNo": "", "itemsCount": 1, "gross": 24.0, "returns": 0.0, "expiry": 0.0, "net": 24.0, "payment": "نقدي", "notes": ""}, {"id": 50, "date": "2026-11-26", "branch": "فرع النزهة", "type": "مشتريات موردين", "supplier": "من الاخر", "expenseItem": "", "invoiceNo": "", "itemsCount": 6, "gross": 43.0, "returns": 10.0, "expiry": 0.0, "net": 33.0, "payment": "نقدي", "notes": ""}, {"id": 51, "date": "2026-11-26", "branch": "فرع النزهة", "type": "مشتريات موردين", "supplier": "المراعي البان", "expenseItem": "", "invoiceNo": "", "itemsCount": 20, "gross": 728.0, "returns": 84.0, "expiry": 0.0, "net": 644.0, "payment": "نقدي", "notes": ""}, {"id": 52, "date": "2026-11-26", "branch": "فرع النزهة", "type": "مشتريات موردين", "supplier": "ابار", "expenseItem": "", "invoiceNo": "", "itemsCount": 1, "gross": 138.0, "returns": 0.0, "expiry": 0.0, "net": 138.0, "payment": "نقدي", "notes": ""}, {"id": 53, "date": "2026-11-26", "branch": "فرع النزهة", "type": "مشتريات موردين", "supplier": "راوي الخير", "expenseItem": "", "invoiceNo": "", "itemsCount": 1, "gross": 50.0, "returns": 0.0, "expiry": 0.0, "net": 50.0, "payment": "نقدي", "notes": ""}, {"id": 54, "date": "2026-11-26", "branch": "فرع النزهة", "type": "مشتريات موردين", "supplier": "البطل", "expenseItem": "", "invoiceNo": "", "itemsCount": 4, "gross": 178.0, "returns": 0.0, "expiry": 0.0, "net": 178.0, "payment": "نقدي", "notes": ""}, {"id": 55, "date": "2026-11-26", "branch": "فرع النزهة", "type": "مشتريات موردين", "supplier": "فوشيه", "expenseItem": "", "invoiceNo": "", "itemsCount": 5, "gross": 106.0, "returns": 11.0, "expiry": 0.0, "net": 95.0, "payment": "نقدي", "notes": ""}, {"id": 56, "date": "2026-11-26", "branch": "فرع النزهة", "type": "مشتريات موردين", "supplier": "بيت الدين", "expenseItem": "", "invoiceNo": "", "itemsCount": 1, "gross": 52.0, "returns": 0.0, "expiry": 0.0, "net": 52.0, "payment": "نقدي", "notes": ""}, {"id": 57, "date": "2026-11-26", "branch": "فرع النزهة", "type": "مشتريات موردين", "supplier": "دجاج المراعي", "expenseItem": "", "invoiceNo": "", "itemsCount": 15, "gross": 440.0, "returns": 75.0, "expiry": 0.0, "net": 365.0, "payment": "نقدي", "notes": ""}, {"id": 58, "date": "2026-11-26", "branch": "فرع النزهة", "type": "مشتريات موردين", "supplier": "لوزين", "expenseItem": "", "invoiceNo": "", "itemsCount": 15, "gross": 504.0, "returns": 0.0, "expiry": 0.0, "net": 504.0, "payment": "نقدي", "notes": ""}, {"id": 59, "date": "2026-11-26", "branch": "فرع النزهة", "type": "مشتريات موردين", "supplier": "نباتات حاوية زباله", "expenseItem": "", "invoiceNo": "", "itemsCount": 0, "gross": 1380.0, "returns": 0.0, "expiry": 0.0, "net": 1380.0, "payment": "نقدي", "notes": ""}, {"id": 60, "date": "2026-11-26", "branch": "فرع النزهة", "type": "مشتريات موردين", "supplier": "الزيلعي", "expenseItem": "", "invoiceNo": "", "itemsCount": 1, "gross": 660.0, "returns": 0.0, "expiry": 0.0, "net": 660.0, "payment": "نقدي", "notes": ""}, {"id": 61, "date": "2026-11-26", "branch": "فرع النزهة", "type": "مشتريات موردين", "supplier": "الينابيع", "expenseItem": "", "invoiceNo": "", "itemsCount": 0, "gross": 70.0, "returns": 0.0, "expiry": 0.0, "net": 70.0, "payment": "نقدي", "notes": ""}, {"id": 62, "date": "2026-11-26", "branch": "فرع النزهة", "type": "مشتريات موردين", "supplier": "ايسكريم السعوديه", "expenseItem": "", "invoiceNo": "", "itemsCount": 0, "gross": 646.0, "returns": 0.0, "expiry": 0.0, "net": 646.0, "payment": "اجل", "notes": ""}, {"id": 63, "date": "2026-11-28", "branch": "فرع النزهة", "type": "مشتريات موردين", "supplier": "المراعي", "expenseItem": "مشتريات", "invoiceNo": "", "itemsCount": 12, "gross": 120.0, "returns": 20.0, "expiry": 0.0, "net": 100.0, "payment": "نقدي", "notes": ""}, {"id": 64, "date": "2026-11-28", "branch": "فرع النزهة", "type": "مشتريات موردين", "supplier": "محروقات", "expenseItem": "محروقات", "invoiceNo": "", "itemsCount": 1, "gross": 9.0, "returns": 0.0, "expiry": 0.0, "net": 9.0, "payment": "نقدي", "notes": ""}, {"id": 65, "date": "2026-11-28", "branch": "فرع النزهة", "type": "مشتريات موردين", "supplier": "ندى", "expenseItem": "", "invoiceNo": "", "itemsCount": 12, "gross": 520.0, "returns": 100.0, "expiry": 100.0, "net": 320.0, "payment": "نقدي", "notes": ""}, {"id": 66, "date": "2026-11-25", "branch": "فرع الاسكان", "type": "مشتريات موردين", "supplier": "المراعي  البان", "expenseItem": "", "invoiceNo": "تجريبي", "itemsCount": 1, "gross": 100.0, "returns": 10.0, "expiry": 0.0, "net": 90.0, "payment": "نقدي", "notes": ""}, {"id": 67, "date": "2026-11-27", "branch": "فرع الاسكان", "type": "مشتريات موردين", "supplier": "المراعي فطاير", "expenseItem": "", "invoiceNo": "111", "itemsCount": 2, "gross": 200.0, "returns": 100.0, "expiry": 0.0, "net": 100.0, "payment": "نقدي", "notes": ""}, {"id": 68, "date": "2026-12-08", "branch": "فرع الاسكان", "type": "مشتريات موردين", "supplier": "المراعي", "expenseItem": "", "invoiceNo": "", "itemsCount": 0, "gross": 200.0, "returns": 50.0, "expiry": 20.0, "net": 130.0, "payment": "نقدي", "notes": ""}, {"id": 69, "date": "2026-12-08", "branch": "فرع الاسكان", "type": "مشتريات موردين", "supplier": "المراعي فطاير", "expenseItem": "", "invoiceNo": "", "itemsCount": 0, "gross": 120.0, "returns": 12.0, "expiry": 0.0, "net": 108.0, "payment": "نقدي", "notes": ""}]};
+    const STORAGE_KEY = 'nuzha_app_data_v1';
+
+    let appData = JSON.parse(localStorage.getItem(STORAGE_KEY)) || INITIAL_DATA;
+
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2400);
+    }
+
+    function todayISO() {
+      const d = new Date();
+      return d.toISOString().split('T')[0];
+    }
+
+    function initApp() {
+      const today = todayISO();
+      document.getElementById('entryDate').value = today;
+      document.getElementById('printDate').value = today;
+
+      populateSelects();
+      renderAll();
+
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+    }
+
+    function populateSelects() {
+      const bSel = document.getElementById('globalBranch');
+      const currentB = bSel.value || appData.branches[0] || 'فرع النزهة';
+      bSel.innerHTML = appData.branches.map(b => `<option value="${b}">${b}</option>`).join('');
+      if (appData.branches.includes(currentB)) bSel.value = currentB;
+
+      document.getElementById('suppliersList').innerHTML = appData.suppliers.map(s => `<option value="${s}">`).join('');
+      document.getElementById('expensesList').innerHTML = appData.expenses.map(e => `<option value="${e}">`).join('');
+    }
+
+    function switchTab(tabId, btn) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+      document.getElementById('view-' + tabId).classList.add('active');
+      btn.classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      renderAll();
+    }
+
+    function onBranchChange() {
+      renderAll();
+    }
+
+    function selectType(val, btn) {
+      document.getElementById('txType').value = val;
+      document.querySelectorAll('#typeSegGroup .seg-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      if (val === 'مصروفات يومية') {
+        document.getElementById('supplierGroup').style.display = 'none';
+        document.getElementById('expenseGroup').style.display = 'block';
+      } else {
+        document.getElementById('supplierGroup').style.display = 'block';
+        document.getElementById('expenseGroup').style.display = 'none';
+      }
+    }
+
+    function selectPay(val, btn) {
+      document.getElementById('txPayment').value = val;
+      document.querySelectorAll('#paySegGroup .seg-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    function calcNet() {
+      const g = parseFloat(document.getElementById('txGross').value) || 0;
+      const r = parseFloat(document.getElementById('txReturns').value) || 0;
+      const e = parseFloat(document.getElementById('txExpiry').value) || 0;
+      const net = Math.max(0, g - r - e);
+      document.getElementById('txNet').value = net.toFixed(2);
+    }
+
+    function saveTransaction() {
+      const date = document.getElementById('entryDate').value || todayISO();
+      const branch = document.getElementById('globalBranch').value;
+      const type = document.getElementById('txType').value;
+      const supplier = type === 'مصروفات يومية' ? '' : document.getElementById('txSupplier').value.trim();
+      const expenseItem = type === 'مصروفات يومية' ? document.getElementById('txExpense').value.trim() : '';
+      const invoiceNo = document.getElementById('txInvoice').value.trim();
+      const itemsCount = parseInt(document.getElementById('txItems').value) || 0;
+      const gross = parseFloat(document.getElementById('txGross').value) || 0;
+      const returns = parseFloat(document.getElementById('txReturns').value) || 0;
+      const expiry = parseFloat(document.getElementById('txExpiry').value) || 0;
+      const net = Math.max(0, gross - returns - expiry);
+      const payment = document.getElementById('txPayment').value;
+      const notes = document.getElementById('txNotes').value.trim();
+
+      if (!supplier && !expenseItem) {
+        showToast('⚠️ يرجى إدخال اسم المورد أو بند المصروف');
+        return;
+      }
+      if (gross <= 0) {
+        showToast('⚠️ يرجى إدخال المبلغ الإجمالي');
+        return;
+      }
+
+      const newRec = {
+        id: Date.now(),
+        date, branch, type, supplier, expenseItem,
+        invoiceNo, itemsCount, gross, returns, expiry, net, payment, notes
+      };
+
+      appData.records.unshift(newRec);
+      saveData();
+
+      // Clear form
+      document.getElementById('txSupplier').value = '';
+      document.getElementById('txExpense').value = '';
+      document.getElementById('txInvoice').value = '';
+      document.getElementById('txItems').value = '1';
+      document.getElementById('txGross').value = '';
+      document.getElementById('txReturns').value = '';
+      document.getElementById('txExpiry').value = '';
+      document.getElementById('txNet').value = '0.00';
+      document.getElementById('txNotes').value = '';
+
+      showToast('✅ تم حفظ الحركة وترحيلها بنجاح');
+      renderAll();
+    }
+
+    function deleteRecord(id) {
+      if (!confirm('هل تريد حذف هذه الحركة؟')) return;
+      appData.records = appData.records.filter(r => r.id !== id);
+      saveData();
+      showToast('🗑️ تم حذف الحركة');
+      renderAll();
+    }
+
+    function fmt(n) {
+      return Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function buildTxCard(r, allowDelete = true) {
+      const title = r.supplier || r.expenseItem || 'حركة مالية';
+      const payBadge = r.payment === 'نقدي' ? 'badge-green' : (r.payment === 'تحويلات' ? 'badge-blue' : 'badge-amber');
+      return `
+        <div class="tx-card">
+          <div class="tx-top">
+            <div>
+              <div class="tx-title">${title}</div>
+              <div class="tx-meta">
+                <span class="badge badge-purple">${r.type}</span>
+                <span class="badge ${payBadge}">${r.payment}</span>
+                <span>📅 ${r.date}</span>
+                ${r.invoiceNo ? `<span>🧾 ${r.invoiceNo}</span>` : ''}
+              </div>
+            </div>
+            <div class="tx-amount">${fmt(r.net)} ر.س</div>
+          </div>
+          <div class="tx-bottom">
+            <span>الإجمالي: ${fmt(r.gross)} | مرتجع: ${fmt(r.returns)} | إكسبير: ${fmt(r.expiry)}</span>
+            ${allowDelete ? `<button class="btn-danger-sm" onclick="deleteRecord(${r.id})">حذف</button>` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAll() {
+      const branch = document.getElementById('globalBranch').value;
+      const entryDate = document.getElementById('entryDate').value;
+
+      // 1. Entry View KPIs & List
+      const dayRecs = appData.records.filter(r => r.branch === branch && r.date === entryDate);
+      let dPurch = 0, dExp = 0, dRet = 0, dExpAmt = 0, dNet = 0;
+      let pCash = 0, pBank = 0, pCredit = 0;
+
+      dayRecs.forEach(r => {
+        if (r.type === 'مصروفات يومية') dExp += r.gross;
+        else dPurch += r.gross;
+        dRet += r.returns;
+        dExpAmt += r.expiry;
+        dNet += r.net;
+        if (r.payment === 'نقدي') pCash += r.net;
+        else if (r.payment === 'تحويلات') pBank += r.net;
+        else pCredit += r.net;
+      });
+
+      document.getElementById('entryDayCount').textContent = dayRecs.length;
+      document.getElementById('kpiDayNet').textContent = fmt(dNet);
+      document.getElementById('kpiDayPurchases').textContent = fmt(dPurch);
+      document.getElementById('kpiDayExpenses').textContent = fmt(dExp);
+      document.getElementById('kpiDayReturns').textContent = fmt(dRet);
+      document.getElementById('kpiDayExpiry').textContent = fmt(dExpAmt);
+      document.getElementById('entryPaymentBreakdown').textContent = `نقدي: ${fmt(pCash)} | تحويل: ${fmt(pBank)} | آجل: ${fmt(pCredit)}`;
+
+      document.getElementById('todayTxList').innerHTML = dayRecs.length
+        ? dayRecs.map(r => buildTxCard(r, true)).join('')
+        : '<p style="text-align:center; color:var(--muted); font-size:13px;">لا توجد حركات مسجلة لهذا اليوم والفرع بعد.</p>';
+
+      // 2. Log View
+      const branchRecs = appData.records.filter(r => r.branch === branch);
+      let lGross = 0, lDeduct = 0, lNet = 0;
+      branchRecs.forEach(r => {
+        lGross += r.gross;
+        lDeduct += (r.returns + r.expiry);
+        lNet += r.net;
+      });
+      document.getElementById('logTotalGross').textContent = fmt(lGross);
+      document.getElementById('logTotalDeduct').textContent = fmt(lDeduct);
+      document.getElementById('logTotalNet').textContent = fmt(lNet);
+      document.getElementById('allLogList').innerHTML = branchRecs.length
+        ? branchRecs.map(r => buildTxCard(r, true)).join('')
+        : '<p style="text-align:center; color:var(--muted);">السجل فارغ.</p>';
+
+      // 3. Search View
+      renderSearch();
+
+      // 4. Print View
+      renderPrint();
+
+      // 5. Lists View
+      renderLists();
+    }
+
+    function renderSearch() {
+      const branch = document.getElementById('globalBranch').value;
+      const fFrom = document.getElementById('fFrom').value;
+      const fTo = document.getElementById('fTo').value;
+      const fType = document.getElementById('fType').value;
+      const fPay = document.getElementById('fPay').value;
+      const q = document.getElementById('fQuery').value.trim().toLowerCase();
+
+      const filtered = appData.records.filter(r => {
+        if (r.branch !== branch) return false;
+        if (fFrom && r.date < fFrom) return false;
+        if (fTo && r.date > fTo) return false;
+        if (fType && r.type !== fType) return false;
+        if (fPay && r.payment !== fPay) return false;
+        if (q) {
+          const hay = `${r.supplier} ${r.expenseItem} ${r.invoiceNo} ${r.notes}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const netSum = filtered.reduce((acc, r) => acc + r.net, 0);
+      document.getElementById('searchCount').textContent = filtered.length;
+      document.getElementById('searchNet').textContent = fmt(netSum);
+      document.getElementById('searchResultsList').innerHTML = filtered.length
+        ? filtered.map(r => buildTxCard(r, false)).join('')
+        : '<p style="text-align:center; color:var(--muted);">لا توجد نتائج مطابقة.</p>';
+    }
+
+    function resetFilters() {
+      document.getElementById('fFrom').value = '';
+      document.getElementById('fTo').value = '';
+      document.getElementById('fType').value = '';
+      document.getElementById('fPay').value = '';
+      document.getElementById('fQuery').value = '';
+      renderSearch();
+    }
+
+    function renderPrint() {
+      const branch = document.getElementById('globalBranch').value;
+      const pDate = document.getElementById('printDate').value || todayISO();
+      document.getElementById('pBranchName').textContent = branch;
+      document.getElementById('pDateLabel').textContent = pDate;
+
+      const recs = appData.records.filter(r => r.branch === branch && r.date === pDate);
+      let purch = 0, exp = 0, net = 0;
+      recs.forEach(r => {
+        if (r.type === 'مصروفات يومية') exp += r.gross;
+        else purch += r.gross;
+        net += r.net;
+      });
+      document.getElementById('pPurchases').textContent = fmt(purch);
+      document.getElementById('pExpenses').textContent = fmt(exp);
+      document.getElementById('pNet').textContent = fmt(net);
+
+      document.getElementById('printTableBody').innerHTML = recs.length
+        ? recs.map((r, idx) => `
+          <tr>
+            <td>${idx + 1}</td>
+            <td>${r.supplier || r.expenseItem}</td>
+            <td>${r.type}</td>
+            <td>${r.invoiceNo || '-'}</td>
+            <td>${fmt(r.gross)}</td>
+            <td>${fmt(r.returns + r.expiry)}</td>
+            <td><strong>${fmt(r.net)}</strong></td>
+            <td>${r.payment}</td>
+          </tr>
+        `).join('')
+        : '<tr><td colspan="8">لا توجد حركات مسجلة في هذا التاريخ</td></tr>';
+    }
+
+    function renderLists() {
+      document.getElementById('countBranches').textContent = appData.branches.length;
+      document.getElementById('countExpenses').textContent = appData.expenses.length;
+      document.getElementById('countSuppliers').textContent = appData.suppliers.length;
+
+      document.getElementById('listBranches').innerHTML = appData.branches.map(b => `<span class="badge badge-blue">${b}</span>`).join('');
+      document.getElementById('listExpenses').innerHTML = appData.expenses.map(e => `<span class="badge badge-amber">${e}</span>`).join('');
+      document.getElementById('listSuppliers').innerHTML = appData.suppliers.map(s => `<span class="badge badge-purple">${s}</span>`).join('');
+    }
+
+    function addListItem() {
+      const cat = document.getElementById('newListCategory').value;
+      const val = document.getElementById('newListItemName').value.trim();
+      if (!val) return;
+      if (!appData[cat].includes(val)) {
+        appData[cat].push(val);
+        saveData();
+        populateSelects();
+        renderLists();
+        document.getElementById('newListItemName').value = '';
+        showToast('✅ تمت الإضافة إلى القائمة');
+      } else {
+        showToast('⚠️ العنصر موجود مسبقاً');
+      }
+    }
+
+    function exportCSV() {
+      const headers = ['التاريخ','الفرع','نوع الحركة','المورد','بند المصروف','رقم الفاتورة','عدد الأصناف','الإجمالي','المرتجعات','الإكسبيرات','الصافي','طريقة السداد','ملاحظات'];
+      const rows = appData.records.map(r => [
+        r.date, r.branch, r.type, r.supplier, r.expenseItem, r.invoiceNo,
+        r.itemsCount, r.gross, r.returns, r.expiry, r.net, r.payment, r.notes
+      ]);
+      let csv = '﻿' + headers.join(',') + '
+' + rows.map(e => e.map(v => `"${String(v||'').replace(/"/g,'""')}"`).join(',')).join('
+');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `سجل_المشتريات_${todayISO()}.csv`;
+      a.click();
+    }
+
+    function backupJSON() {
+      const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `نسخة_احتياطية_النزهة_${todayISO()}.json`;
+      a.click();
+    }
+
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
